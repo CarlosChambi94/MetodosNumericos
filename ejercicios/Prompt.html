@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Métodos Numéricos - Errores</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    font-family: Arial;
+    text-align: center;
+    background-color: #f4f6f9;
+}
+
+canvas{
+    background: white;
+    border-radius: 10px;
+    margin: 20px;
+}
+
+h1{ color: #2e7d32; }
+
+/* ===== TABLA ===== */
+table{
+    margin: 30px auto;
+    border-collapse: collapse;
+    width: 90%;
+    background: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+th{
+    background-color: #2e7d32;
+    color: white;
+    padding: 10px;
+}
+
+td{
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+tr:hover{
+    background-color: #f1f1f1;
+}
+</style>
+</head>
+<body>
+
+<h1>Crecimiento y Análisis de Errores</h1>
+<p>
+    Este código tiene como objetivo analizar qué tan buena es una aproximación comparándola con una función real. 
+    Se calculan el error absoluto, el error relativo y el error porcentual para medir la diferencia entre los valores reales y los aproximados.
+    </p>
+<h2>Gráfica del Crecimiento</h2>
+En esta gráfica se observa el valor real (línea verde) y el valor aproximado (puntos rojos). También se muestra el error absoluto (barras azules), que representa la diferencia directa entre ambos valores. Esto nos permite visualizar fácilmente dónde la aproximación se aleja más del valor real.
+<canvas id="grafica1"></canvas>
+
+<h2>Gráfica de Errores</h2>
+Esta gráfica muestra cómo evolucionan los errores a lo largo del tiempo. El error absoluto indica la diferencia directa, el error relativo muestra la proporción del error respecto al valor real, y el error porcentual expresa esa diferencia en porcentaje. Así podemos comparar cuál error es más significativo.
+<canvas id="grafica2"></canvas>
+
+<h2>Tabla de Errores</h2>
+La tabla presenta los cálculos numéricos obtenidos con las fórmulas: Error Absoluto = |Real - Aproximado|, Error Relativo = Error Absoluto / |Real|, y Error % = Error Relativo × 100. Esto permite ver con precisión los resultados obtenidos en cada día.
+<table>
+<thead>
+<tr>
+<th>Día</th>
+<th>Valor Real</th>
+<th>Valor Aproximado</th>
+<th>Error Absoluto</th>
+<th>Error Relativo</th>
+<th>Error %</th>
+</tr>
+</thead>
+<tbody id="tablaErrores"></tbody>
+</table>
+<h2>Conclusiones</h2>
+
+<p>
+Se concluye que la aproximación es bastante cercana al valor real, aunque existen pequeñas variaciones. 
+Las fórmulas de error nos ayudaron a medir de forma clara y matemática qué tan buena fue la estimación. 
+Gracias a este análisis podemos decidir si el   
+<script>
+// ===== FUNCIÓN REAL =====
+function h(t){
+    return 2.5*t + 5;
+}
+
+let tiempos = [1,2,3,4,5,6,7,8,9,10];
+let valoresAprox = [7.3, 9.8, 12.2, 15.5, 17.9, 20.1, 23.5, 25.0, 27.8, 30.4];
+
+let valoresReales = [];
+let errorAbs = [];
+let errorRel = [];
+let errorPct = [];
+
+// ===== CÁLCULOS + TABLA =====
+for(let i=0; i<tiempos.length; i++){
+    let real = h(tiempos[i]);
+    valoresReales.push(real);
+
+    let absError = Math.abs(real - valoresAprox[i]);
+    let relError = absError / Math.abs(real);
+    let pctError = relError * 100;
+
+    errorAbs.push(absError);
+    errorRel.push(relError);
+    errorPct.push(pctError);
+
+    // Llenar tabla automáticamente
+    document.getElementById("tablaErrores").innerHTML += `
+    <tr>
+        <td>${tiempos[i]}</td>
+        <td>${real.toFixed(2)}</td>
+        <td>${valoresAprox[i]}</td>
+        <td>${absError.toFixed(4)}</td>
+        <td>${relError.toFixed(4)}</td>
+        <td>${pctError.toFixed(2)}%</td>
+    </tr>
+    `;
+}
+
+// ===== GRÁFICA 1 =====
+new Chart(document.getElementById("grafica1"), {
+    type: 'line',
+    data: {
+        labels: tiempos,
+        datasets: [
+            {
+                label: "Valor Real",
+                data: valoresReales,
+                borderColor: "green",
+                fill: false
+            },
+            {
+                label: "Valor Aproximado",
+                data: valoresAprox,
+                borderColor: "red",
+                backgroundColor: "red",
+                type: 'scatter'
+            },
+            {
+                label: "Error Absoluto",
+                data: errorAbs,
+                borderColor: "blue",
+                backgroundColor: "blue",
+                type: 'bar'
+            }
+        ]
+    }
+});
+
+// ===== GRÁFICA 2 =====
+new Chart(document.getElementById("grafica2"), {
+    type: 'line',
+    data: {
+        labels: tiempos,
+        datasets: [
+            {
+                label: "Error Absoluto",
+                data: errorAbs,
+                borderColor: "blue",
+                fill: false
+            },
+            {
+                label: "Error Relativo",
+                data: errorRel,
+                borderColor: "purple",
+                fill: false
+            },
+            {
+                label: "Error Porcentual (%)",
+                data: errorPct,
+                borderColor: "orange",
+                fill: false
+            }
+        ]
+    }
+});
+</script>
+
+</body>
+</html>
+olacarlostujefe@gmail.com
